@@ -1,0 +1,111 @@
+import os
+
+class SistemaUsuarios:
+    def __init__(self):
+    
+        self.usuarios = [
+            {"id": 1, "username": "admin", "password": "123", "rol": "Administrador", "email": "admin@mail.com"},
+            {"id": 2, "username": "Ana", "password": "456", "rol": "Editor", "email": "ana@mail.com"}
+        ]
+        self.usuario_actual = None
+        self.proximo_id = 3
+
+    def limpiar_pantalla(self):
+        os.system('cls' if os.name == 'nt' else 'clear')
+
+    def login(self):
+        print("--- LOGIN DE SISTEMA ---")
+        user = input("Usuario: ")
+        pw = input("Contraseña: ")
+        
+        for u in self.usuarios:
+            if u["username"] == user and u["password"] == pw:
+                self.usuario_actual = u
+                return True
+        return False
+
+    def validar_datos(self, username, email):
+    
+        if len(username) < 3 or "@" not in email:
+            return False
+        return True
+
+    def crear_usuario(self):
+        print("\n--- CREAR NUEVO USUARIO ---")
+        username = input("Username: ")
+        password = input("Password: ")
+        email = input("Email: ")
+        rol = input("Rol (Admin/Editor/Lector): ")
+
+        if self.validar_datos(username, email):
+            nuevo = {"id": self.proximo_id, "username": username, "password": password, "rol": rol, "email": email}
+            self.usuarios.append(nuevo)
+            self.proximo_id += 1
+            print("¡Usuario creado con éxito!")
+        else:
+            print("Error: Datos inválidos.")
+
+    def editar_usuario(self):
+        id_edit = int(input("\nID del usuario a editar: "))
+        for u in self.usuarios:
+            if u["id"] == id_edit:
+                u["username"] = input(f"Nuevo username ({u['username']}): ") or u["username"]
+                u["email"] = input(f"Nuevo email ({u['email']}): ") or u["email"]
+                u["rol"] = input(f"Nuevo rol ({u['rol']}): ") or u["rol"]
+                print("Usuario actualizado.")
+                return
+        print("Usuario no encontrado.")
+
+    def eliminar_usuario(self):
+        id_del = int(input("\nID del usuario a eliminar: "))
+        for i, u in enumerate(self.usuarios):
+            if u["id"] == id_del:
+                if u["username"] == self.usuario_actual["username"]:
+                    print("No puedes eliminarte a ti mismo.")
+                    return
+                self.usuarios.pop(i)
+                print("Usuario eliminado.")
+                return
+        print("No se encontró el ID.")
+
+    def buscar_usuarios(self):
+        termino = input("\nBuscar por nombre o email: ").lower()
+        resultados = [u for u in self.usuarios if termino in u["username"].lower() or termino in u["email"].lower()]
+        self.mostrar_tabla(resultados)
+
+    def reporte_general(self):
+        print("\n--- REPORTE GENERAL DE USUARIOS ---")
+        self.mostrar_tabla(self.usuarios)
+
+    def mostrar_tabla(self, lista):
+        print(f"{'ID':<5} | {'Usuario':<15} | {'Email':<20} | {'Rol':<15}")
+        print("-" * 60)
+        for u in lista:
+            print(f"{u['id']:<5} | {u['username']:<15} | {u['email']:<20} | {u['rol']:<15}")
+
+    def menu(self):
+        while True:
+            print(f"\nBienvenido, {self.usuario_actual['username']} ({self.usuario_actual['rol']})")
+            print("1. Ver Reporte (Todos)")
+            print("2. Buscar/Filtrar")
+            print("3. Crear Usuario")
+            print("4. Editar Usuario")
+            print("5. Eliminar Usuario")
+            print("6. Salir")
+            
+            opcion = input("\nSeleccione una opción: ")
+            
+            if opcion == "1": self.reporte_general()
+            elif opcion == "2": self.buscar_usuarios()
+            elif opcion == "3": self.crear_usuario()
+            elif opcion == "4": self.editar_usuario()
+            elif opcion == "5": self.eliminar_usuario()
+            elif opcion == "6": break
+            else: print("Opción no válida.")
+
+if __name__ == "__main__":
+    sistema = SistemaUsuarios()
+    if sistema.login():
+        sistema.menu()
+    else:
+        print("Acceso denegado.")
